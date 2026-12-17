@@ -15,7 +15,7 @@ as a real-world example of ArgMojo usage.
  -->
 
 [![Version](https://img.shields.io/github/v/tag/forfudan/argmojo?label=version&color=blue)](https://github.com/forfudan/argmojo/releases)
-[![Mojo](https://img.shields.io/badge/mojo-1.2.0-orange)](https://docs.modular.com/mojo/manual/)
+[![Mojo](https://img.shields.io/badge/mojo-1.3.0-orange)](https://docs.modular.com/mojo/manual/)
 [![pixi](https://img.shields.io/badge/pixi%20add-argmojo-brightgreen)](https://prefix.dev/channels/modular-community/packages/argmojo)
 [![User manual](https://img.shields.io/badge/user-manual-purple)](https://argmojo.mojo-lang.com/)
 
@@ -41,8 +41,8 @@ a `Parsable` struct, call `MyArgs.parse()`, get typed results). You can mix both
 freely — put most of your arguments in a struct and drop down to builder methods
 whenever you need finer control.
 
-ArgMojo v0.10.0 targets Mojo v1.2.0. If you are still on Mojo v1.1.0, use
-ArgMojo v0.9.0 (see [Mojo compatibility](#mojo-compatibility)).
+ArgMojo v0.11.0 targets Mojo v1.3.0. If you are still on Mojo v1.2.0, use
+ArgMojo v0.10.0 (see [Mojo compatibility](#mojo-compatibility)).
 
 ArgMojo currently supports:
 
@@ -186,6 +186,7 @@ release that matches your compiler:
 
 | ArgMojo | Mojo      |
 | ------- | --------- |
+| v0.11.0 | v1.3.0    |
 | v0.10.0 | v1.2.0    |
 | v0.9.0  | v1.1.0    |
 | v0.8.0  | v1.0.0    |
@@ -197,8 +198,8 @@ release that matches your compiler:
 | v0.2.0  | v0.26.1   |
 | v0.1.0  | v0.26.1   |
 
-For example, to stay on Mojo v1.1.0, pin the dependency with
-`argmojo = "==0.9.0"`.
+For example, to stay on Mojo v1.2.0, pin the dependency with
+`argmojo = "==0.10.0"`.
 
 ### Using mojoc
 

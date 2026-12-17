@@ -355,7 +355,7 @@ struct Argument(Copyable, Movable, Writable):
         comptime assert not name.startswith(
             "-"
         ), "long name must not start with '-'; omit the '--' prefix"
-        comptime assert name.find("=") == -1, (
+        comptime assert "=" not in name, (
             "long name must not contain '='; it conflicts with --key=value"
             " syntax"
         )
@@ -410,7 +410,7 @@ struct Argument(Copyable, Movable, Writable):
         comptime assert not name.startswith(
             "-"
         ), "alias name must not start with '-'; omit the '--' prefix"
-        comptime assert name.find("=") == -1, (
+        comptime assert "=" not in name, (
             "alias name must not contain '='; it conflicts with"
             " --key=value syntax"
         )

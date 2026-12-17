@@ -2,11 +2,17 @@
 
 This document tracks all notable changes to ArgMojo, including new features, API changes, bug fixes, and documentation updates.
 
-## Unreleased
+## 20261217 (v0.11.0)
 
-This release is about stability: ordinary input no longer crashes the program, interactive prompts behave on a closed stdin and on Ctrl-C, terminal-width detection works on Apple silicon, and several parse results are corrected.
+ArgMojo v0.11.0 updates the codebase to Mojo **v1.3.0**. It is also a stability release: ordinary input no longer crashes the program, interactive prompts behave on a closed stdin and on Ctrl-C, terminal-width detection works on Apple silicon, and several parse results are corrected.
 
-### 🔧 Fixes
+### 🔄 Mojo v1.3.0 migration
+
+1. Update the Mojo dependency to `>=1.3.0, <1.4.0`.
+2. `String.find()` now returns `Optional[Int]` instead of `-1` on a miss. Every use in the library is rewritten. Two compile-time checks on option names compared the result with `-1`, which Mojo v1.3.0 still accepts but always evaluates to false.
+3. Mojo v1.3.0 knows that `exit()` does not return, so the unreachable `return` after it in `parse()` is removed.
+
+### 🔧 Fixes in v0.11.0
 
 1. Input that used to abort the program now gives a clean error or parses correctly:
    - a non-ASCII character in a short option (`-é`, `-v日`) is reported as an unknown option;
@@ -21,20 +27,21 @@ This release is about stability: ordinary input no longer crashes the program, i
 8. `.deprecated[]()` on a positional argument had no effect. It now prints the warning when the positional is given and adds the note to the help.
 9. `app help search` showed the subcommand's help as `usage: search ...`, without the parent's name or its persistent options. It now shows the same help as `app search --help`.
 
-### 🦋 Changed
+### 🦋 Changed in v0.11.0
 
 1. `--flag=VALUE` accepts a boolean (`true`/`false`, `yes`/`no`, `on`/`off`, `1`/`0`) and rejects anything else; it used to be stored as a string that `get_flag()` never read. `--count=N` and `-v=1` are errors.
 2. A flag switched off with `--no-x` or `--x=false` no longer fires `implies(x, y)`.
 3. `--no-` with nothing after it is an unknown option; it used to negate the only negatable flag.
 4. `.max[N]()` without `.count()` makes `add_argument()` raise instead of calling `exit(1)`, and `.max[N]()` may now come before `.count()` in the chain.
 
-### 🧪 Tests and CI
+### 🧪 Tests and CI in v0.11.0
 
 1. Regression tests for every fix above. `tests/check_tty.sh` drives a probe program through a pseudo-terminal to cover terminal width, password input and closed stdin, which the regular tests cannot reach.
 2. CI runs every Mojo command with a timeout and retries only when the command is killed by a signal; a failing test is no longer retried. A new Ubuntu job runs the whole suite, and the build job runs the docstring check.
 3. Tests import the package built by `pixi run package` instead of recompiling `src/` for every file.
+4. `pixi run debug` passed `-- --help` to the examples, and `mojo run` hands the `--` on to the program, so `--help` was read as a positional value and the help was never shown. The task now passes `--help` alone.
 
-### 📖 Documentation
+### 📖 Documentation in v0.11.0
 
 1. The user manual is published as a book at [argmojo.mojo-lang.com](https://argmojo.mojo-lang.com/), built from `docs/user_manual.md` by [argmojo-docs](https://github.com/forfudan/argmojo-docs). It replaces the copy in the GitHub wiki.
 2. The user manual describes the new flag and count behaviour, the help width, and the password and closed-stdin handling, and shows the real unknown-subcommand error.

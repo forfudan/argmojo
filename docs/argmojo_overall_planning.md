@@ -1171,8 +1171,9 @@ priorities **in order**:
 
 Here are some important Mojo-specific patterns used throughout this project.
 Mojo is rapidly evolving, so these may need to be updated in the future. As of
-ArgMojo v0.10.0, the codebase targets **Mojo v1.2.0**. (v0.9.0 targeted Mojo
-v1.1.0, and v0.8.0 targeted Mojo v1.0.0, the first stable release.)
+ArgMojo v0.11.0, the codebase targets **Mojo v1.3.0**. (v0.10.0 targeted Mojo
+v1.2.0, v0.9.0 targeted Mojo v1.1.0, and v0.8.0 targeted Mojo v1.0.0, the first
+stable release.)
 
 These are all worthy being checked in [Mojo Miji](https://mojo-lang.com/miji)
 too.
@@ -1193,6 +1194,8 @@ too.
 | `comptime if conforms_to(T, Trait)` | Compile-time trait check, used to pick out wrapper-typed fields             |
 | `Defaultable` default `__init__`    | Since Mojo v1.2.0 it default-constructs each field via reflection, so `Parsable` no longer defines its own |
 | `RawFileDescriptor.read_bytes()`    | Used instead of `external_call["read", ...]`: Mojo v1.2.0's stdlib declares libc `read` itself, and a second declaration with another signature fails to lower |
+| `String.find()` returns `Optional[Int]` | Since Mojo v1.3.0. Test with `x in s`, or bind the offset with `if case .some(i) = s.find(x):`. Never compare with `-1`: it still compiles but is always false |
+| `exit()` does not return            | Since Mojo v1.3.0 the compiler knows this; code after it is reported as unreachable |
 | `Array[T, N]`                       | Fixed-size, stack-allocated buffer; preferred over `List` for FFI scratch space |
 | Explicit `__deinit__()`             | Needed to break the deduction cycle of recursive structs, e.g., a `Command` holding `List[Command]` |
 

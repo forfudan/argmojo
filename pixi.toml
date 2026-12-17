@@ -10,10 +10,10 @@ license = "Apache-2.0"
 name = "argmojo"
 platforms = ["osx-arm64", "linux-64"]
 readme = "README.md"
-version = "0.10.0"
+version = "0.11.0"
 
 [dependencies]
-mojo = ">=1.2.0, <1.3.0"
+mojo = ">=1.3.0, <1.4.0"
 
 [tasks]
 # format the code
@@ -84,14 +84,14 @@ build = "bash examples/build.sh"
 # The purpose is to exercise command construction (registration-time
 # validation), not argument parsing.
 debug = """pixi run package \
-&& mojo run -I . -D ASSERT=all examples/mgrep.mojo -- --help \
-&& mojo run -I . -D ASSERT=all examples/mgit.mojo -- --help \
-&& mojo run -I . -D ASSERT=all examples/demo.mojo -- --help \
-&& mojo run -I . -D ASSERT=all examples/yu.mojo -- --help \
-&& mojo run -I . -D ASSERT=all examples/declarative/search.mojo -- --help \
-&& mojo run -I . -D ASSERT=all examples/declarative/deploy.mojo -- --help \
-&& mojo run -I . -D ASSERT=all examples/declarative/convert.mojo -- --help \
-&& mojo run -I . -D ASSERT=all examples/declarative/jomo.mojo -- --help \
+&& mojo run -I . -D ASSERT=all examples/mgrep.mojo --help \
+&& mojo run -I . -D ASSERT=all examples/mgit.mojo --help \
+&& mojo run -I . -D ASSERT=all examples/demo.mojo --help \
+&& mojo run -I . -D ASSERT=all examples/yu.mojo --help \
+&& mojo run -I . -D ASSERT=all examples/declarative/search.mojo --help \
+&& mojo run -I . -D ASSERT=all examples/declarative/deploy.mojo --help \
+&& mojo run -I . -D ASSERT=all examples/declarative/convert.mojo --help \
+&& mojo run -I . -D ASSERT=all examples/declarative/jomo.mojo --help \
 """
 
 # run (debug mode) example binaries (parallel, fail if any run fails)
@@ -100,14 +100,14 @@ debug = """pixi run package \
 # validation), not argument parsing.
 d = """pixi run package && bash -c '\
   pids=(); \
-  mojo run -I . -D ASSERT=all examples/mgrep.mojo -- --help & pids+=($!); \
+  mojo run -I . -D ASSERT=all examples/mgrep.mojo --help & pids+=($!); \
   mojo run -I . -D ASSERT=all examples/mgit.mojo  -- --help & pids+=($!); \
   mojo run -I . -D ASSERT=all examples/demo.mojo  -- --help & pids+=($!); \
   mojo run -I . -D ASSERT=all examples/yu.mojo    -- --help & pids+=($!); \
-  mojo run -I . -D ASSERT=all examples/declarative/search.mojo -- --help & pids+=($!); \
-  mojo run -I . -D ASSERT=all examples/declarative/deploy.mojo -- --help & pids+=($!); \
-  mojo run -I . -D ASSERT=all examples/declarative/convert.mojo -- --help & pids+=($!); \
-  mojo run -I . -D ASSERT=all examples/declarative/jomo.mojo -- --help & pids+=($!); \
+  mojo run -I . -D ASSERT=all examples/declarative/search.mojo --help & pids+=($!); \
+  mojo run -I . -D ASSERT=all examples/declarative/deploy.mojo --help & pids+=($!); \
+  mojo run -I . -D ASSERT=all examples/declarative/convert.mojo --help & pids+=($!); \
+  mojo run -I . -D ASSERT=all examples/declarative/jomo.mojo --help & pids+=($!); \
   rc=0; for p in "${pids[@]}"; do wait "$p" || rc=1; done; exit $rc'
 """
 

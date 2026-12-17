@@ -888,10 +888,10 @@ def test_group_ungrouped_separate_from_grouped() raises:
 
     var help = command._generate_help(color=False)
     # --verbose should appear before "Network:" heading.
-    var opts_pos = help.find("options:")
-    var net_pos = help.find("Network:")
-    var verbose_pos = help.find("--verbose")
-    var host_pos = help.find("--host")
+    var opts_pos = help.find("options:").or_else(-1)
+    var net_pos = help.find("Network:").or_else(-1)
+    var verbose_pos = help.find("--verbose").or_else(-1)
+    var host_pos = help.find("--host").or_else(-1)
     assert_true(opts_pos >= 0, msg="options: heading missing")
     assert_true(net_pos >= 0, msg="Network: heading missing")
     assert_true(
@@ -925,8 +925,8 @@ def test_group_multiple_groups() raises:
     )
 
     var help = command._generate_help(color=False)
-    var auth_pos = help.find("Authentication:")
-    var net_pos = help.find("Network:")
+    var auth_pos = help.find("Authentication:").or_else(-1)
+    var net_pos = help.find("Network:").or_else(-1)
     assert_true(auth_pos >= 0, msg="Authentication: heading missing")
     assert_true(net_pos >= 0, msg="Network: heading missing")
     # Authentication was registered first, so it should appear first.
@@ -935,8 +935,8 @@ def test_group_multiple_groups() raises:
         msg="Authentication: should appear before Network:",
     )
     # Both --user and --pass should be under Authentication.
-    var user_pos = help.find("--user")
-    var pass_pos = help.find("--pass")
+    var user_pos = help.find("--user").or_else(-1)
+    var pass_pos = help.find("--pass").or_else(-1)
     assert_true(
         user_pos > auth_pos, msg="--user should be under Authentication:"
     )
@@ -970,9 +970,9 @@ def test_group_no_groups_unchanged() raises:
     var help = command._generate_help(color=False)
     assert_true("options:" in help, msg="options: heading should exist")
     # Should have --verbose and --output under the same section.
-    var verbose_pos = help.find("--verbose")
-    var output_pos = help.find("--output")
-    var options_pos = help.find("options:")
+    var verbose_pos = help.find("--verbose").or_else(-1)
+    var output_pos = help.find("--output").or_else(-1)
+    var options_pos = help.find("options:").or_else(-1)
     assert_true(verbose_pos > options_pos, msg="--verbose under Options:")
     assert_true(output_pos > options_pos, msg="--output under Options:")
 
@@ -986,10 +986,10 @@ def test_group_builtin_options_ungrouped() raises:
     )
 
     var help = command._generate_help(color=False)
-    var options_pos = help.find("options:")
-    var network_pos = help.find("Network:")
-    var help_pos = help.find("--help")
-    var version_pos = help.find("--version")
+    var options_pos = help.find("options:").or_else(-1)
+    var network_pos = help.find("Network:").or_else(-1)
+    var help_pos = help.find("--help").or_else(-1)
+    var version_pos = help.find("--version").or_else(-1)
     # --help and --version should be under Options:, before Network:.
     assert_true(
         help_pos > options_pos and help_pos < network_pos,
@@ -1025,8 +1025,8 @@ def test_group_with_persistent() raises:
         "global options:" in help, msg="global options: heading missing"
     )
     # --verbose should be under global options:, after Network:.
-    var global_pos = help.find("global options:")
-    var verbose_pos = help.find("--verbose")
+    var global_pos = help.find("global options:").or_else(-1)
+    var verbose_pos = help.find("--verbose").or_else(-1)
     assert_true(
         verbose_pos > global_pos,
         msg="--verbose (persistent) should be under global options:",

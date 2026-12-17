@@ -514,7 +514,7 @@ def test_password_with_required() raises:
     var args: List[String] = ["test"]
     var caught = False
     try:
-        var result = command.parse_arguments(args)
+        _ = command.parse_arguments(args)
     except e:
         caught = True
         assert_true(
