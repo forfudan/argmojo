@@ -888,9 +888,9 @@ comptime _ISIG_LINUX: UInt32 = 0x00000001
 def _stdin_is_open() -> Bool:
     """Returns True if file descriptor 0 is open.
 
-    The standard library's ``input()`` crashes instead of raising when stdin
-    has been closed (``prog <&-``), so prompts check this first and treat a
-    closed stdin like end of input.
+    Up to Mojo v1.2.0 the standard library's ``input()`` crashed instead of
+    raising when stdin had been closed (``prog <&-``). Prompts still check
+    this first and treat a closed stdin like end of input.
     """
     comptime _F_GETFD = 1  # same value on macOS and Linux
     var rc = external_call["fcntl", Int, Int, Int](0, _F_GETFD)
@@ -959,8 +959,10 @@ def _read_password(msg: String, show_asterisk: Bool) raises -> String:
     """
     from std.sys import stderr
 
-    # ── Print prompt ─────────────────────────────────────────────
-    print(msg, end="", file=stderr)
+    # The prompt is printed only once the terminal is in raw mode.
+    # A key typed as soon as the prompt appears could otherwise reach
+    # the terminal while ISIG is still on, and Ctrl-C would kill the
+    # program instead of cancelling the prompt.
 
     # ── tcgetattr — save original terminal settings ──────────────
     var buf = _TermiosBuf(fill=0)
@@ -969,11 +971,13 @@ def _read_password(msg: String, show_asterisk: Bool) raises -> String:
     if rc != 0:
         # Not a terminal — fall back to regular input.
         # Let input() raise on EOF so the caller can stop prompting.
+        print(msg, end="", file=stderr)
         return input()
 
     var saved = buf.copy()
     var offset = _lflag_offset(buf)
     if offset < 0:
+        print(msg, end="", file=stderr)
         return input()
 
     # ── Disable ECHO + ICANON + ISIG ─────────────────────────────
@@ -991,7 +995,10 @@ def _read_password(msg: String, show_asterisk: Bool) raises -> String:
     _ = buf^
     if rc != 0:
         _ = _restore_echo(saved^)
+        print(msg, end="", file=stderr)
         return input()
+
+    print(msg, end="", file=stderr)
 
     # ── Read one byte at a time ──────────────────────────────────
     var password = List[UInt8]()

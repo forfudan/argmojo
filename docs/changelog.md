@@ -6,11 +6,12 @@ This document tracks all notable changes to ArgMojo, including new features, API
 
 ArgMojo v0.11.0 updates the codebase to Mojo **v1.3.0**. It is also a stability release: ordinary input no longer crashes the program, interactive prompts behave on a closed stdin and on Ctrl-C, terminal-width detection works on Apple silicon, and several parse results are corrected.
 
-### 🔄 Mojo v1.3.0 migration
+### 🔄 Mojo v1.3.0 migration (PR #70)
 
 1. Update the Mojo dependency to `>=1.3.0, <1.4.0`.
-2. `String.find()` now returns `Optional[Int]` instead of `-1` on a miss. Every use in the library is rewritten. Two compile-time checks on option names compared the result with `-1`, which Mojo v1.3.0 still accepts but always evaluates to false.
+2. `String.find()` now returns `Optional[Int]` instead of `-1` on a miss. Every use in the library is rewritten. Two compile-time checks on option names compared the result with `-1`, which Mojo v1.3.0 still accepts but always evaluates to false, so the assertions would have rejected every long name and alias.
 3. Mojo v1.3.0 knows that `exit()` does not return, so the unreachable `return` after it in `parse()` is removed.
+4. With Mojo v1.3.0, piped input answers several prompts, one line each: `printf 'alice\neu\n' | app` fills two prompts. Before, only the first prompt got a value.
 
 ### 🔧 Fixes in v0.11.0
 
@@ -26,6 +27,8 @@ ArgMojo v0.11.0 updates the codebase to Mojo **v1.3.0**. It is also a stability 
 7. `.choice[]()` on a positional argument was never checked, so any value was accepted. It now gives the same error as on an option.
 8. `.deprecated[]()` on a positional argument had no effect. It now prints the warning when the positional is given and adds the note to the help.
 9. `app help search` showed the subcommand's help as `usage: search ...`, without the parent's name or its persistent options. It now shows the same help as `app search --help`.
+10. A response file that could not be read (a directory, no permission, or, since Mojo v1.3.0, bytes that are not valid UTF-8) made the program exit with status 2 and no message. It now reports `Cannot read response file <path>: <reason>`.
+11. A key typed as soon as a password prompt appeared could reach the terminal before echo and signals were switched off, so an early Ctrl-C killed the program. The prompt is now printed after the terminal is set up.
 
 ### 🦋 Changed in v0.11.0
 
@@ -39,7 +42,7 @@ ArgMojo v0.11.0 updates the codebase to Mojo **v1.3.0**. It is also a stability 
 1. Regression tests for every fix above. `tests/check_tty.sh` drives a probe program through a pseudo-terminal to cover terminal width, password input and closed stdin, which the regular tests cannot reach.
 2. CI runs every Mojo command with a timeout and retries only when the command is killed by a signal; a failing test is no longer retried. A new Ubuntu job runs the whole suite, and the build job runs the docstring check.
 3. Tests import the package built by `pixi run package` instead of recompiling `src/` for every file.
-4. `pixi run debug` passed `-- --help` to the examples, and `mojo run` hands the `--` on to the program, so `--help` was read as a positional value and the help was never shown. The task now passes `--help` alone.
+4. `pixi run debug` and `pixi run d` passed `-- --help` to the examples, and `mojo run` hands the `--` on to the program, so `--help` was read as a positional value and the help was never shown. Both tasks now pass `--help` alone.
 
 ### 📖 Documentation in v0.11.0
 

@@ -101,9 +101,9 @@ debug = """pixi run package \
 d = """pixi run package && bash -c '\
   pids=(); \
   mojo run -I . -D ASSERT=all examples/mgrep.mojo --help & pids+=($!); \
-  mojo run -I . -D ASSERT=all examples/mgit.mojo  -- --help & pids+=($!); \
-  mojo run -I . -D ASSERT=all examples/demo.mojo  -- --help & pids+=($!); \
-  mojo run -I . -D ASSERT=all examples/yu.mojo    -- --help & pids+=($!); \
+  mojo run -I . -D ASSERT=all examples/mgit.mojo  --help & pids+=($!); \
+  mojo run -I . -D ASSERT=all examples/demo.mojo  --help & pids+=($!); \
+  mojo run -I . -D ASSERT=all examples/yu.mojo    --help & pids+=($!); \
   mojo run -I . -D ASSERT=all examples/declarative/search.mojo --help & pids+=($!); \
   mojo run -I . -D ASSERT=all examples/declarative/deploy.mojo --help & pids+=($!); \
   mojo run -I . -D ASSERT=all examples/declarative/convert.mojo --help & pids+=($!); \

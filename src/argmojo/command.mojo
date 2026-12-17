@@ -125,7 +125,15 @@ def _read_response_file(
         raise Error(msg)
 
     var plen = prefix.byte_length()
-    var content = _read_file_content(filepath)
+    var content: String
+    try:
+        content = _read_file_content(filepath)
+    except e:
+        # For example a directory, no permission, or (since Mojo v1.3.0)
+        # bytes that are not valid UTF-8.
+        var msg = String("Cannot read response file ", filepath, ": ", e)
+        print("error: " + command_name + ": " + msg, file=stderr)
+        raise Error(msg)
 
     var lines = content.split("\n")
     for li in range(len(lines)):
@@ -3178,7 +3186,9 @@ struct Command(Copyable, Movable, Writable):
                     self._warn(
                         String("'-", ch, "' is deprecated: ", m._deprecated_msg)
                     )
-                if (m._is_count or m._is_flag) and key.find("=", j) == j + 1:
+                if (m._is_count or m._is_flag) and key.find("=", j) == Optional(
+                    j + 1
+                ):
                     self._error(
                         String(
                             "Option '-",
