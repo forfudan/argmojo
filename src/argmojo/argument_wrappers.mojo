@@ -231,9 +231,9 @@ struct Option[
             )
 
         comptime if Self.choices != "" and Self.default != "":
-            comptime assert ("," + Self.choices + ",").find(
-                "," + Self.default + ","
-            ) >= 0, (
+            comptime assert ("," + Self.default + ",") in (
+                "," + Self.choices + ","
+            ), (
                 "Option default '"
                 + Self.default
                 + "' is not in choices '"
@@ -604,9 +604,9 @@ struct Positional[
         # == Compile-time schema validation ==
         # 1. If choices and default are both specified, default must be one of the choices.
         comptime if Self.choices != "" and Self.default != "":
-            comptime assert ("," + Self.choices + ",").find(
-                "," + Self.default + ","
-            ) >= 0, (
+            comptime assert ("," + Self.default + ",") in (
+                "," + Self.choices + ","
+            ), (
                 "Positional default '"
                 + Self.default
                 + "' is not in choices '"

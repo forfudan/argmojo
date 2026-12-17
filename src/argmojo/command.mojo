@@ -125,7 +125,15 @@ def _read_response_file(
         raise Error(msg)
 
     var plen = prefix.byte_length()
-    var content = _read_file_content(filepath)
+    var content: String
+    try:
+        content = _read_file_content(filepath)
+    except e:
+        # For example a directory, no permission, or (since Mojo v1.3.0)
+        # bytes that are not valid UTF-8.
+        var msg = String("Cannot read response file ", filepath, ": ", e)
+        print("error: " + command_name + ": " + msg, file=stderr)
+        raise Error(msg)
 
     var lines = content.split("\n")
     for li in range(len(lines)):
@@ -730,7 +738,7 @@ struct Command(Copyable, Movable, Writable):
                         "'",
                     )
                 )
-            elif argument._is_map and argument._default_value.find("=") < 0:
+            elif argument._is_map and "=" not in argument._default_value:
                 raise Error(
                     String(
                         "Argument '",
@@ -2545,9 +2553,6 @@ struct Command(Copyable, Movable, Writable):
         except:
             # Error message was already printed to stderr by _error().
             exit(2)
-            # Unreachable — exit() terminates the process — but the
-            # compiler does not model exit() as @noreturn yet.
-            return ParseResult()
 
     def parse_arguments(self, raw_tokens: List[String]) raises -> ParseResult:
         """Parses the given argument list.
@@ -2943,8 +2948,7 @@ struct Command(Copyable, Movable, Writable):
         var has_eq = False
 
         # Check for --key=value format.
-        var eq_pos = key.find("=")
-        if eq_pos >= 0:
+        if case .some(eq_pos) = key.find("="):
             # Split into key and value parts.
             value = String(key[byte = eq_pos + 1 :])
             var key_part = String(key[byte=:eq_pos])
@@ -3182,7 +3186,9 @@ struct Command(Copyable, Movable, Writable):
                     self._warn(
                         String("'-", ch, "' is deprecated: ", m._deprecated_msg)
                     )
-                if (m._is_count or m._is_flag) and key.find("=", j) == j + 1:
+                if (m._is_count or m._is_flag) and key.find("=", j) == Optional(
+                    j + 1
+                ):
                     self._error(
                         String(
                             "Option '-",
@@ -4108,9 +4114,9 @@ struct Command(Copyable, Movable, Writable):
         """
         if token.startswith("--"):
             var key = String(token[byte=2:])
-            var eq = key.find("=")
-            var has_eq = eq >= 0
-            if has_eq:
+            var has_eq = False
+            if case .some(eq) = key.find("="):
+                has_eq = True
                 var key_part = String(key[byte=:eq])
                 key = key_part^
             # An empty name is never a known option — see the matching guard
@@ -4585,8 +4591,8 @@ struct Command(Copyable, Movable, Writable):
             for p in range(len(parts)):
                 var piece = String(parts[p])
                 if piece:
-                    var eq = piece.find("=")
-                    if eq < 0:
+                    var found = piece.find("=")
+                    if not found:
                         self._error(
                             String(
                                 "Invalid key=value format '",
@@ -4596,13 +4602,14 @@ struct Command(Copyable, Movable, Writable):
                                 "'",
                             )
                         )
+                    var eq = found.value()
                     var k = String(piece[byte=:eq])
                     var v = String(piece[byte = eq + 1 :])
                     result._maps[argument.name][k] = v
                     result._lists[argument.name].append(piece)
         else:
-            var eq = value.find("=")
-            if eq < 0:
+            var found = value.find("=")
+            if not found:
                 self._error(
                     String(
                         "Invalid key=value format '",
@@ -4612,6 +4619,7 @@ struct Command(Copyable, Movable, Writable):
                         "'",
                     )
                 )
+            var eq = found.value()
             var k = String(value[byte=:eq])
             var v = String(value[byte = eq + 1 :])
             result._maps[argument.name][k] = v

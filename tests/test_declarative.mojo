@@ -377,7 +377,9 @@ def test_positional_hidden_and_deprecated() raises:
     """Positional now honours hidden and deprecated, like Option does."""
     var command = Metrics.to_command()
     var help = command._generate_help(color=False)
-    assert_true(help.find("Legacy slot") < 0, msg="hidden positional")
+    assert_true(
+        help.find("Legacy slot").or_else(-1) < 0, msg="hidden positional"
+    )
     for i in range(len(command.arguments)):
         if command.arguments[i].name == "legacy":
             assert_true(

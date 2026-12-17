@@ -195,7 +195,7 @@ maps their method names to ArgMojo's. The source is on
 
 ArgMojo is a [pixi](https://pixi.sh) package in the
 [modular-community](https://prefix.dev/channels/modular-community) channel.
-ArgMojo v0.10.0 needs Mojo 1.2.
+ArgMojo v0.11.0 needs Mojo 1.3.
 
 To start a new project with ArgMojo:
 
@@ -220,7 +220,7 @@ Then run `pixi add argmojo`.
 Each ArgMojo release is built for one Mojo version; the
 [compatibility table](https://github.com/forfudan/argmojo#mojo-compatibility)
 in the README lists which. To stay on an older Mojo, pin the matching release,
-for example `argmojo = "==0.9.0"` for Mojo 1.1.
+for example `argmojo = "==0.10.0"` for Mojo 1.2.
 
 The package channel can lag behind a new release. To use a release before it
 reaches the channel, download `argmojo.mojoc` from the

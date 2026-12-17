@@ -204,6 +204,43 @@ def test_response_file_not_found() raises:
     assert_true(caught, msg="Should have raised for missing response file")
 
 
+def test_response_file_invalid_utf8() raises:
+    """A response file that is not valid UTF-8 gives a clear error."""
+    var path = "/tmp/_argmojo_test_rf_bad_utf8.txt"
+    var bytes: List[UInt8] = [0xFF, 0xFE, 0x0A]
+    with open(path, "w") as f:
+        f.write_bytes(bytes)
+    var command = _make_command()
+    var args: List[String] = ["test", "@" + path]
+    var caught = False
+    try:
+        _ = command.parse_arguments(args)
+    except e:
+        caught = True
+        assert_true(
+            "Cannot read response file" in String(e),
+            msg="unexpected error: " + String(e),
+        )
+    _remove_file(path)
+    assert_true(caught, msg="Should have raised for invalid UTF-8")
+
+
+def test_response_file_is_directory() raises:
+    """A directory given as a response file gives a clear error."""
+    var command = _make_command()
+    var args: List[String] = ["test", "@/tmp"]
+    var caught = False
+    try:
+        _ = command.parse_arguments(args)
+    except e:
+        caught = True
+        assert_true(
+            "Cannot read response file" in String(e),
+            msg="unexpected error: " + String(e),
+        )
+    assert_true(caught, msg="Should have raised for a directory")
+
+
 def test_response_file_max_depth() raises:
     """Error when nesting depth exceeds the limit."""
     var path = "/tmp/_argmojo_test_rf_loop.txt"

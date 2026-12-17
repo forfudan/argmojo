@@ -218,9 +218,11 @@ def test_dynamic_padding_long_options() raises:
         if "--very-long-option-name" in lines[idx]:
             # Description overflows to next line.
             if idx + 1 < len(lines):
-                desc_col_long = String(lines[idx + 1]).find("Description")
+                desc_col_long = (
+                    String(lines[idx + 1]).find("Description").or_else(-1)
+                )
         if "-s, --short" in lines[idx]:
-            desc_col_short = String(lines[idx]).find("Short one")
+            desc_col_short = String(lines[idx]).find("Short one").or_else(-1)
     assert_true(
         desc_col_long > 0,
         msg="Description should appear in long option line",
@@ -250,11 +252,13 @@ def test_help_and_version_aligned() raises:
     var lines = help.splitlines()
     for idx in range(len(lines)):
         if "-o, --output" in lines[idx]:
-            desc_col_output = lines[idx].find("Output file")
+            desc_col_output = lines[idx].find("Output file").or_else(-1)
         if "-h, --help" in lines[idx]:
-            desc_col_help = lines[idx].find("Show this help message")
+            desc_col_help = (
+                lines[idx].find("Show this help message").or_else(-1)
+            )
         if "-V, --version" in lines[idx]:
-            desc_col_version = lines[idx].find("Show version")
+            desc_col_version = lines[idx].find("Show version").or_else(-1)
     assert_true(desc_col_output > 0, msg="Output file should be present")
     assert_true(
         desc_col_help > 0, msg="Show this help message should be present"
@@ -307,9 +311,9 @@ def test_positional_args_aligned_in_help() raises:
     var lines = help.splitlines()
     for idx in range(len(lines)):
         if "pattern" in lines[idx] and "Search pattern" in lines[idx]:
-            desc_col_short = lines[idx].find("Search pattern")
+            desc_col_short = lines[idx].find("Search pattern").or_else(-1)
         if "output-directory" in lines[idx] and "Output dir" in lines[idx]:
-            desc_col_long = lines[idx].find("Output dir")
+            desc_col_long = lines[idx].find("Output dir").or_else(-1)
     assert_true(desc_col_short > 0, msg="Search pattern should be present")
     assert_true(desc_col_long > 0, msg="Output dir should be present")
     assert_equal(
@@ -707,8 +711,8 @@ def test_persistent_args_under_global_options() raises:
     assert_true("options:" in help, msg="Should have options: section")
     # --output should be under Options, --verbose under Global Options.
     # Check ordering: Options comes before Global Options.
-    var opt_pos = help.find("options:")
-    var global_pos = help.find("global options:")
+    var opt_pos = help.find("options:").or_else(-1)
+    var global_pos = help.find("global options:").or_else(-1)
     assert_true(
         opt_pos < global_pos,
         msg="options: should come before global options:",
@@ -938,10 +942,10 @@ def test_cjk_options_aligned() raises:
     var lines = help.splitlines()
     for idx in range(len(lines)):
         if "--verbose" in lines[idx]:
-            var bp = lines[idx].find("顯示詳細資訊")
+            var bp = lines[idx].find("顯示詳細資訊").or_else(-1)
             col_verbose = _display_width(String(lines[idx][byte=0:bp]))
         if "--output" in lines[idx]:
-            var bp = lines[idx].find("輸出路徑")
+            var bp = lines[idx].find("輸出路徑").or_else(-1)
             col_output = _display_width(String(lines[idx][byte=0:bp]))
     assert_true(col_verbose > 0, msg="verbose help should appear")
     assert_true(col_output > 0, msg="output help should appear")
@@ -966,10 +970,10 @@ def test_cjk_subcommands_aligned() raises:
     var lines = help.splitlines()
     for idx in range(len(lines)):
         if "初始化" in lines[idx] and "建立新項目" in lines[idx]:
-            var bp = lines[idx].find("建立新項目")
+            var bp = lines[idx].find("建立新項目").or_else(-1)
             col_init = _display_width(String(lines[idx][byte=0:bp]))
         if "構建" in lines[idx] and "編譯項目" in lines[idx]:
-            var bp = lines[idx].find("編譯項目")
+            var bp = lines[idx].find("編譯項目").or_else(-1)
             col_build = _display_width(String(lines[idx][byte=0:bp]))
     assert_true(col_init > 0, msg="init description should appear")
     assert_true(col_build > 0, msg="build description should appear")
@@ -992,10 +996,10 @@ def test_cjk_positionals_aligned() raises:
     var lines = help.splitlines()
     for idx in range(len(lines)):
         if "檔案" in lines[idx] and "輸入檔案路徑" in lines[idx]:
-            var bp = lines[idx].find("輸入檔案路徑")
+            var bp = lines[idx].find("輸入檔案路徑").or_else(-1)
             col_file = _display_width(String(lines[idx][byte=0:bp]))
         if "目標" in lines[idx] and "輸出目標位置" in lines[idx]:
-            var bp = lines[idx].find("輸出目標位置")
+            var bp = lines[idx].find("輸出目標位置").or_else(-1)
             col_target = _display_width(String(lines[idx][byte=0:bp]))
     assert_true(col_file > 0, msg="file help should appear")
     assert_true(col_target > 0, msg="target help should appear")
@@ -1020,10 +1024,10 @@ def test_mixed_ascii_cjk_aligned() raises:
     var lines = help.splitlines()
     for idx in range(len(lines)):
         if "--output" in lines[idx]:
-            var bp = lines[idx].find("Output path")
+            var bp = lines[idx].find("Output path").or_else(-1)
             col_output = _display_width(String(lines[idx][byte=0:bp]))
         if "--編碼" in lines[idx]:
-            var bp = lines[idx].find("設定編碼")
+            var bp = lines[idx].find("設定編碼").or_else(-1)
             col_enc = _display_width(String(lines[idx][byte=0:bp]))
     assert_true(col_output > 0, msg="output help should appear")
     assert_true(col_enc > 0, msg="encoding help should appear")
