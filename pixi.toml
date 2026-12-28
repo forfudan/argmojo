@@ -9,8 +9,36 @@ description = "A command-line argument parser library for Mojo"
 license = "Apache-2.0"
 name = "argmojo"
 platforms = ["osx-arm64", "linux-64"]
+preview = ["pixi-build"] # For the [package] tables below
 readme = "README.md"
 version = "0.11.0"
+
+# The library as a conda package, which `.github/workflows/release_forge.yaml`
+# uploads to Mojo Forge. The package holds the source: a precompiled `.mojoc`
+# loads only in the compiler that built it, while the source serves every
+# platform and every Mojo 1.3.x.
+[package]
+name = "argmojo"
+version = { workspace = true }
+description = { workspace = true }
+license = { workspace = true }
+license-file = "LICENSE"
+readme = { workspace = true }
+homepage = "https://github.com/forfudan/argmojo"
+repository = "https://github.com/forfudan/argmojo"
+documentation = "https://argmojo.mojo-lang.com"
+
+[package.build]
+backend = { name = "pixi-build-mojo", version = "0.3.*", channels = ["https://prefix.dev/pixi-build-backends", "conda-forge"] }
+
+[package.build.config.pkg]
+name = "argmojo"
+path = "src/argmojo"
+format = "source"
+
+# Keep in step with `mojo` in [dependencies].
+[package.run-dependencies]
+mojo-compiler = ">=1.3.0,<1.4.0"
 
 [dependencies]
 mojo = ">=1.3.0, <1.4.0"
