@@ -193,34 +193,30 @@ maps their method names to ArgMojo's. The source is on
 <!-- mdbook: page file="installation.md" -->
 ## Installation
 
-ArgMojo is a [pixi](https://pixi.sh) package in the
-[modular-community](https://prefix.dev/channels/modular-community) channel.
-ArgMojo v0.11.0 needs Mojo 1.3.
+ArgMojo is a [pixi](https://pixi.sh) package on [Mojo Forge](https://forge.mojolang.org), in the channel `https://forge.mojolang.org`. List it after `conda-forge`: Mojo Forge has some packages with the same names as conda-forge ones, and pixi takes each package from the first channel that has it. ArgMojo v0.11.0 needs Mojo 1.3.
 
 To start a new project with ArgMojo:
 
 ```bash
 pixi init my-project \
     -c https://conda.modular.com/max \
-    -c https://repo.prefix.dev/modular-community \
-    -c conda-forge
+    -c conda-forge \
+    -c https://forge.mojolang.org
 cd my-project
 pixi add mojo argmojo
 ```
 
-For an existing project, add the modular-community channel to the `channels`
-list in `pixi.toml`:
+For an existing project, add the Mojo Forge channel to the end of the `channels` list in `pixi.toml`:
 
 ```toml
-channels = ["https://conda.modular.com/max", "https://repo.prefix.dev/modular-community", "conda-forge"]
+channels = ["https://conda.modular.com/max", "conda-forge", "https://forge.mojolang.org"]
 ```
 
 Then run `pixi add argmojo`.
 
 Each ArgMojo release is built for one Mojo version; the
 [compatibility table](https://github.com/forfudan/argmojo#mojo-compatibility)
-in the README lists which. To stay on an older Mojo, pin the matching release,
-for example `argmojo = "==0.10.0"` for Mojo 1.2.
+in the README lists which. To stay on an older Mojo, pin the matching release, for example `argmojo = "==0.10.0"` for Mojo 1.2. Releases before v0.11.0 are only in the modular-community channel, so add `https://repo.prefix.dev/modular-community` to `channels` for them.
 
 The package channel can lag behind a new release. To use a release before it
 reaches the channel, download `argmojo.mojoc` from the
