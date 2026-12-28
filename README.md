@@ -16,7 +16,7 @@ as a real-world example of ArgMojo usage.
 
 [![Version](https://img.shields.io/github/v/tag/forfudan/argmojo?label=version&color=blue)](https://github.com/forfudan/argmojo/releases)
 [![Mojo](https://img.shields.io/badge/mojo-1.3.0-orange)](https://docs.modular.com/mojo/manual/)
-[![pixi](https://img.shields.io/badge/pixi%20add-argmojo-brightgreen)](https://prefix.dev/channels/modular-community/packages/argmojo)
+[![pixi](https://img.shields.io/badge/pixi%20add-argmojo-brightgreen)](https://prefix.dev/channels/mojo-forge/packages/argmojo)
 [![User manual](https://img.shields.io/badge/user-manual-purple)](https://argmojo.mojo-lang.com/)
 
 ![Shell tab-completion powered by ArgMojo](https://raw.githubusercontent.com/forfudan/forfudan-github-data/main/argmojo/hero.webp)  
@@ -158,12 +158,10 @@ piloted depending on my time and interest, and will be optional for users.
 
 ### Package Manager
 
-ArgMojo is available in the modular-community
-`https://repo.prefix.dev/modular-community` package repository. To access this
-repository, add it to your `channels` list in your `pixi.toml` file:
+ArgMojo is available on [Mojo Forge](https://forge.mojolang.org). Add its channel `https://forge.mojolang.org` to the `channels` list in your `pixi.toml` file, after `conda-forge`:
 
 ```toml
-channels = ["https://conda.modular.com/max", "https://repo.prefix.dev/modular-community", "conda-forge"]
+channels = ["https://conda.modular.com/max", "conda-forge", "https://forge.mojolang.org"]
 ```
 
 Then, you can install ArgMojo using any of these methods:
@@ -184,22 +182,21 @@ Then, you can install ArgMojo using any of these methods:
 Each ArgMojo release is built and tested against one Mojo version. Pick the
 release that matches your compiler:
 
-| ArgMojo | Mojo      |
-| ------- | --------- |
-| v0.11.0 | v1.3.0    |
-| v0.10.0 | v1.2.0    |
-| v0.9.0  | v1.1.0    |
-| v0.8.0  | v1.0.0    |
-| v0.7.0  | v1.0.0b2  |
-| v0.6.0  | v1.0.0b1  |
-| v0.5.0  | v0.26.2   |
-| v0.4.0  | v0.26.2   |
-| v0.3.0  | v0.26.1   |
-| v0.2.0  | v0.26.1   |
-| v0.1.0  | v0.26.1   |
+| ArgMojo | Mojo     | Channel                       |
+| ------- | -------- | ----------------------------- |
+| v0.11.0 | v1.3.0   | Mojo Forge, modular-community |
+| v0.10.0 | v1.2.0   | modular-community             |
+| v0.9.0  | v1.1.0   | modular-community             |
+| v0.8.0  | v1.0.0   | modular-community             |
+| v0.7.0  | v1.0.0b2 | modular-community             |
+| v0.6.0  | v1.0.0b1 | modular-community             |
+| v0.5.0  | v0.26.2  | modular-community             |
+| v0.4.0  | v0.26.2  | modular-community             |
+| v0.3.0  | v0.26.1  | —                             |
+| v0.2.0  | v0.26.1  | —                             |
+| v0.1.0  | v0.26.1  | modular-community             |
 
-For example, to stay on Mojo v1.2.0, pin the dependency with
-`argmojo = "==0.10.0"`.
+Releases before v0.11.0 are only in the modular-community channel (`https://repo.prefix.dev/modular-community`). For example, to stay on Mojo v1.2.0, add that channel and pin the dependency with `argmojo = "==0.10.0"`.
 
 ### Using mojoc
 
