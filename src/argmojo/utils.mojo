@@ -1,9 +1,11 @@
 """ANSI colour constants and small utility functions used by ArgMojo."""
 
-from std.ffi import c_int, external_call
+from std.ffi import c_int, c_ulong, external_call
 from std.os import getenv
 from std.sys import CompilationTarget
 from std.io import RawFileDescriptor
+
+import libc
 
 # ── ANSI colour codes ────────────────────────────────────────────────────────
 comptime _RESET = "\x1b[0m"
@@ -52,8 +54,8 @@ comptime _HELP_GAP: Int = 2
 comptime _HELP_TRAIL: Int = 2
 
 # TIOCGWINSZ ioctl number (platform-specific).
-comptime _TIOCGWINSZ_MACOS: Int = 0x40087468
-comptime _TIOCGWINSZ_LINUX: Int = 0x5413
+comptime _TIOCGWINSZ_MACOS: c_ulong = 0x40087468
+comptime _TIOCGWINSZ_LINUX: c_ulong = 0x5413
 
 
 def _help_line_width() -> Int:
@@ -94,26 +96,11 @@ def _terminal_columns() -> Int:
     # struct winsize { unsigned short ws_row, ws_col, ws_xpixel, ws_ypixel; }
     # = 8 bytes total.  We only need ws_col (bytes 2-3).
     var buf = Array[UInt8, 8](fill=0)
-    var ptr = Int(buf.unsafe_ptr())
-    var rc: Int
-    comptime if CompilationTarget.is_macos():
-        # `ioctl` is variadic, and Apple's arm64 ABI passes variadic arguments
-        # on the stack, where `external_call` (which only makes plain calls)
-        # never puts the third argument.  The ninth integer argument is the
-        # first one passed on the stack, so the pointer is repeated there.
-        # On Intel Macs the pointer is read from the third register, which
-        # this call sets as well, so the extra arguments are harmless.  The
-        # check is not `is_apple_silicon()`: that tests the CPU model, and it
-        # is false for a generic arm64 model, as on a virtual machine.
-        rc = external_call[
-            "ioctl", Int, Int, Int, Int, Int, Int, Int, Int, Int, Int
-        ](1, _TIOCGWINSZ_MACOS, ptr, 0, 0, 0, 0, 0, ptr)
-    else:
-        rc = external_call["ioctl", Int, Int, Int, Int](
-            1, _TIOCGWINSZ_LINUX, ptr
-        )
-    # `ioctl` returns a C int; only its low 32 bits are defined.
-    if Int32(rc) != 0:
+    # `libc.ioctl` declares the call as variadic, which Apple's arm64 ABI needs.
+    comptime request = (
+        _TIOCGWINSZ_MACOS if CompilationTarget.is_macos() else _TIOCGWINSZ_LINUX
+    )
+    if libc.ioctl(1, request, buf.unsafe_ptr()) != 0:
         return 0
     # ws_col is at offset 2 (little-endian unsigned short).
     return Int(buf[2]) | (Int(buf[3]) << 8)
@@ -893,8 +880,7 @@ def _stdin_is_open() -> Bool:
     this first and treat a closed stdin like end of input.
     """
     comptime _F_GETFD = 1  # same value on macOS and Linux
-    var rc = external_call["fcntl", Int, Int, Int](0, _F_GETFD)
-    return Int32(rc) != -1
+    return libc.fcntl(0, _F_GETFD) != -1
 
 
 def _read_stdin_byte(mut one: Array[UInt8, 1]) -> Int:
